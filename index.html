@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İnteraktif Özşefkat Senaryoları Kütüphanesi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f4f1ea;
+      color: #333;
+    }
+    header {
+      background-color: #fff;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    header h1 {
+      font-size: 20px;
+      color: #2c3e50;
+    }
+    nav {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    nav a {
+      text-decoration: none;
+      color: #2c3e50;
+      font-weight: 500;
+      font-size: 15px;
+    }
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      background-color: #fff;
+      min-width: 280px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .dropdown-content a {
+      color: #333;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      font-size: 14px;
+    }
+    .dropdown-content a:hover {
+      background-color: #f1f5f9;
+    }
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+    .container {
+      display: flex;
+      padding: 30px;
+      gap: 30px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .sidebar {
+      width: 270px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      height: fit-content;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .sidebar h3 {
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: #555;
+    }
+    .category-list {
+      list-style: none;
+    }
+    .category-item {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #f8f9fa;
+      font-size: 14px;
+      line-height: 1.4;
+      transition: all 0.2s;
+    }
+    .category-item:hover, .category-item.active {
+      background: #e2e8f0;
+      font-weight: bold;
+      color: #1e293b;
+    }
+    .content-area {
+      flex: 1;
+    }
+    .page-title {
+      margin-bottom: 25px;
+      text-align: center;
+      font-size: 24px;
+    }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 1100px) {
+      .scenario-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+      }
+      .scenario-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body {
+      padding: 15px;
+    }
+    .card-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .badge-okul {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+    .badge-sosyal {
+      background-color: #fef3c7;
+      color: #b45309;
+    }
+    .badge-beden {
+      background-color: #fce7f3;
+      color: #be185d;
+    }
+    .badge-ozguven {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: #666;
+    }
+    #detail-page {
+      display: none;
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .back-btn {
+      background: #2c3e50;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .main-detail-img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    #scenario-main-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #333;
+      margin-bottom: 25px;
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .status-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 25px;
+      gap: 20px;
+    }
+    .status-btn {
+      flex: 1;
+      padding: 12px;
+      background: #eef2f5;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .status-btn:hover {
+      background: #dbeade;
+    }
+    .status-content {
+      display: none;
+      margin-top: 15px;
+      padding: 20px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border-left: 4px solid #2c3e50;
+    }
+    .status-content img {
+      width: 100%;
+      max-height: 350px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    .status-content h3 {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>İnteraktif Özşefkat Senaryoları Kütüphanesi</h1>
+    <nav>
+      <a href="#" onclick="selectCategoryFromNav('all'); return false;">Senaryolar</a>
+      <div class="dropdown">
+        <a href="#" onclick="return false;">Kategoriler ▾</a>
+        <div class="dropdown-content">
+          <a href="#" onclick="selectCategoryFromNav('all'); return false;">Tümü (16)</a>
+          <a href="#" onclick="selectCategoryFromNav('okul'); return false;">1. Okul ve Akademik Hayat</a>
+          <a href="#" onclick="selectCategoryFromNav('sosyal'); return false;">2. Sosyal İlişkiler</a>
+          <a href="#" onclick="selectCategoryFromNav('beden'); return false;">3. Dış Görünüş ve Beden Algısı</a>
+          <a href="#" onclick="selectCategoryFromNav('ozguven'); return false;">4. Özgüven ve Sosyal Kaygı (Günlük Hayat)</a>
+        </div>
+      </div>
+      <a href="#" onclick="return false;">İlerleme</a>
+      <a href="#" onclick="return false;">Hakkımızda</a>
+    </nav>
+  </header>
+
+  <div class="container" id="main-page">
+    <aside class="sidebar">
+      <h3>Filtrele</h3>
+      <ul class="category-list">
+        <li id="cat-all" class="category-item active" onclick="filterCategory('all', this)">Tümü</li>
+        <li id="cat-okul" class="category-item" onclick="filterCategory('okul', this)">Okul ve Akademik Hayat</li>
+        <li id="cat-sosyal" class="category-item" onclick="filterCategory('sosyal', this)">Sosyal İlişkiler</li>
+        <li id="cat-beden" class="category-item" onclick="filterCategory('beden', this)">Dış Görünüş ve Beden Algısı</li>
+        <li id="cat-ozguven" class="category-item" onclick="filterCategory('ozguven', this)">Özgüven ve Sosyal Kaygı (Günlük Hayat)</li>
+      </ul>
+    </aside>
+
+    <main class="content-area">
+      <h2 class="page-title" id="dynamic-page-title">İnteraktif Psikolojik Senaryolar</h2>
+      <div class="scenario-grid" id="grid">
+
+        <!-- 1. Okul -->
+        <div class="card category-okul" onclick="openScenario(1)">
+          <img src="senaryo_1_1.jpg" alt="Senaryo 1" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+1'">
+          <div class="card-body">
+            <span class="card-badge badge-okul">Okul ve Akademik Hayat</span>
+            <div class="card-title">Matematik Sınavından Düşük Almak</div>
+            <div class="card-desc">Aylin matematik sınavına çok çalışmıştır ama bekle...</div>
+          </div>
+        </div>
+
+        <!-- 2. Beden -->
+        <div class="card category-beden" onclick="openScenario(2)">
+          <img src="senaryo_2_1.jpg" alt="Senaryo 2" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+2'">
+          <div class="card-body">
+            <span class="card-badge badge-beden">Dış Görünüş ve Beden Algısı</span>
+            <div class="card-title">Sivilce veya Bedensel Değişimler</div>
+            <div class="card-desc">Zeynep sabah uyandığında alnının tam ortasında büy...</div>
+          </div>
+        </div>
+
+        <!-- 3. Sosyal -->
+        <div class="card category-sosyal" onclick="openScenario(3)">
+          <img src="senaryo_3_1.jpg" alt="Senaryo 3" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+3'">
+          <div class="card-body">
+            <span class="card-badge badge-sosyal">Sosyal İlişkiler</span>
+            <div class="card-title">En Yakın Arkadaşın Başkasıyla Zaman Geçirmesi</div>
+            <div class="card-desc">Ece'nin ilkokuldan beri en yakın arkadaşı olan Bur...</div>
+          </div>
+        </div>
+
+        <!-- 4. Okul -->
+        <div class="card category-okul" onclick="openScenario(4)">
+          <img src="senaryo_4_1.jpg" alt="Senaryo 4" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+4'">
+          <div class="card-body">
+            <span class="card-badge badge-okul">Okul ve Akademik Hayat</span>
+            <div class="card-title">Topluluk Önünde Sunum Yapmak</div>
+            <div class="card-desc">Enes, Türkçe dersinde hazırladığı projeyi sunarken...</div>
+          </div>
+        </div>
+
+        <!-- 5. Sosyal -->
+        <div class="card category-sosyal" onclick="openScenario(5)">
+          <img src="senaryo_5_1.jpg" alt="Senaryo 5" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+5'">
+          <div class="card-body">
+            <span class="card-badge badge-sosyal">Sosyal İlişkiler</span>
+            <div class="card-title">Bir Gruba Kabul Edilmemek</div>
+            <div class="card-desc">Okul çıkışında bir grup öğrenci bilgisayar oyunu h...</div>
+          </div>
+        </div>
+
+        <!-- 6. Okul -->
+        <div class="card category-okul" onclick="openScenario(6)">
+          <img src="senaryo_6_1.jpg" alt="Senaryo 6" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+6'">
+          <div class="card-body">
+            <span class="card-badge badge-okul">Okul ve Akademik Hayat</span>
+            <div class="card-title">Sınıfta Yanlış Cevap Vermek ve Gülünmesi</div>
+            <div class="card-desc">Öğretmen zor bir soru sorar, Ömer parmak kaldırıp ...</div>
+          </div>
+        </div>
+
+        <!-- 7. Beden -->
+        <div class="card category-beden" onclick="openScenario(7)">
+          <img src="senaryo_7_1.jpg" alt="Senaryo 7" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+7'">
+          <div class="card-body">
+            <span class="card-badge badge-beden">Dış Görünüş ve Beden Algısı</span>
+            <div class="card-title">Giyim Tarzı veya Eşyalar Yüzünden Eleştirilmek</div>
+            <div class="card-desc">Kerem okula çok severek aldığı yeni bir ayakkabıyl...</div>
+          </div>
+        </div>
+
+        <!-- 8. Beden -->
+        <div class="card category-beden" onclick="openScenario(8)">
+          <img src="senaryo_8_1.jpg" alt="Senaryo 8" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+8'">
+          <div class="card-body">
+            <span class="card-badge badge-beden">Dış Görünüş ve Beden Algısı</span>
+            <div class="card-title">Arkadaş Grubunun Şakasına Alınmak</div>
+            <div class="card-desc">Kantinde otururken arkadaşları Tunç'un saç şekli v...</div>
+          </div>
+        </div>
+
+        <!-- 9. Özgüven -->
+        <div class="card category-ozguven" onclick="openScenario(9)">
+          <img src="senaryo_9_1.jpg" alt="Senaryo 9" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+9'">
+          <div class="card-body">
+            <span class="card-badge badge-ozguven">Özgüven ve Sosyal Kaygı (Günlük Hayat)</span>
+            <div class="card-title">Doğaçlama Tiyatro Kulübüne Katılmak</div>
+            <div class="card-desc">Okulda drama kulübü kurulacaktır ve seçmeler vardı...</div>
+          </div>
+        </div>
+
+        <!-- 10. Sosyal -->
+        <div class="card category-sosyal" onclick="openScenario(10)">
+          <img src="senaryo_10_1.jpg" alt="Senaryo 10" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+10'">
+          <div class="card-body">
+            <span class="card-badge badge-sosyal">Sosyal İlişkiler</span>
+            <div class="card-title">Yeni Bir Arkadaş Grubuna Yaklaşamamak</div>
+            <div class="card-desc">Bahçede birkaç çocuk Melis'in de çok sevdiği bir a...</div>
+          </div>
+        </div>
+
+        <!-- 11. Özgüven -->
+        <div class="card category-ozguven" onclick="openScenario(11)">
+          <img src="senaryo_11_1.jpg" alt="Senaryo 11" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+11'">
+          <div class="card-body">
+            <span class="card-badge badge-ozguven">Özgüven ve Sosyal Kaygı (Günlük Hayat)</span>
+            <div class="card-title">Takım Kaptanlığı Teklifini Reddetmek</div>
+            <div class="card-desc">Beden eğitimi öğretmeni, sınıflar arası turnuvada ...</div>
+          </div>
+        </div>
+
+        <!-- 12. Okul -->
+        <div class="card category-okul" onclick="openScenario(12)">
+          <img src="senaryo_12_1.jpg" alt="Senaryo 12" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+12'">
+          <div class="card-body">
+            <span class="card-badge badge-okul">Okul ve Akademik Hayat</span>
+            <div class="card-title">Proje Fikrini Öğretmenle Paylaşamamak</div>
+            <div class="card-desc">Tunahan'ın aklına TÜBİTAK veya okul sergisi için ç...</div>
+          </div>
+        </div>
+
+        <!-- 13. Özgüven -->
+        <div class="card category-ozguven" onclick="openScenario(13)">
+          <img src="senaryo_13_1.jpg" alt="Senaryo 13" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+13'">
+          <div class="card-body">
+            <span class="card-badge badge-ozguven">Özgüven ve Sosyal Kaygı (Günlük Hayat)</span>
+            <div class="card-title">Kalabalık Bir Kafede Garsonu Çağıramamak</div>
+            <div class="card-desc">Yağız, ailesi veya arkadaşlarıyla gittiği kalabalı...</div>
+          </div>
+        </div>
+
+        <!-- 14. Özgüven -->
+        <div class="card category-ozguven" onclick="openScenario(14)">
+          <img src="senaryo_14_1.jpg" alt="Senaryo 14" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+14'">
+          <div class="card-body">
+            <span class="card-badge badge-ozguven">Özgüven ve Sosyal Kaygı (Günlük Hayat)</span>
+            <div class="card-title">Kalabalık Sokakta / Koridorda Sendelemek</div>
+            <div class="card-desc">Can, okulun en kalabalık teneffüs saatinde koridor...</div>
+          </div>
+        </div>
+
+        <!-- 15. Özgüven -->
+        <div class="card category-ozguven" onclick="openScenario(15)">
+          <img src="senaryo_15_1.jpg" alt="Senaryo 15" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+15'">
+          <div class="card-body">
+            <span class="card-badge badge-ozguven">Özgüven ve Sosyal Kaygı (Günlük Hayat)</span>
+            <div class="card-title">Sokakta Tanımadığı Bir Grubun Güldüğünü Sanmak</div>
+            <div class="card-desc">Zeynep caddede tek başına yürürken, kaldırım kenar...</div>
+          </div>
+        </div>
+
+        <!-- 16. Sosyal -->
+        <div class="card category-sosyal" onclick="openScenario(16)">
+          <img src="senaryo_16_1.jpg" alt="Senaryo 16" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160?text=Senaryo+16'">
+          <div class="card-body">
+            <span class="card-badge badge-sosyal">Sosyal İlişkiler</span>
+            <div class="card-title">Doğum Günü Partisine Çağrılmamak</div>
+            <div class="card-desc">Sınıftaki popüler öğrencilerden biri hafta sonu bi...</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="detail-page">
+    <button class="back-btn" onclick="closeScenario()">← Geri Dön</button>
+    <img id="detail-main-img" class="main-detail-img" src="" alt="Senaryo Görseli" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x400?text=Senaryo+Gorseli'">
+    <p id="scenario-main-text"></p>
+
+    <div class="status-buttons">
+      <div class="status-btn" onclick="showStatus(1)">Öz Şefkatli Düşünce</div>
+      <div class="status-btn" onclick="showStatus(2)">Mantıksız Düşünce</div>
+    </div>
+
+    <div id="status-1" class="status-content">
+      <img id="status-1-img" src="" alt="Durum 1 Görseli" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x350?text=Durum+1+Gorseli'">
+      <h3 id="status-1-title">Durum 1 Başlığı</h3>
+      <p id="status-1-text">Açıklama</p>
+    </div>
+
+    <div id="status-2" class="status-content">
+      <img id="status-2-img" src="" alt="Durum 2 Görseli" onerror="this.onerror=null; this.src='https://via.placeholder.com/800x350?text=Durum+2+Gorseli'">
+      <h3 id="status-2-title">Durum 2 Başlığı</h3>
+      <p id="status-2-text">Açıklama</p>
+    </div>
+  </div>
+
+  <script>
+    const kategoriBasliklari = {
+      all: "İnteraktif Psikolojik Senaryolar",
+      okul: "Okul ve Akademik Hayat Senaryoları",
+      sosyal: "Sosyal İlişkiler Senaryoları",
+      beden: "Dış Görünüş ve Beden Algısı Senaryoları",
+      ozguven: "Özgüven ve Sosyal Kaygı (Günlük Hayat) Senaryoları"
+    };
+
+    const senaryoVerileri = {
+      1: {
+        anaMetin: "Aylin matematik sınavına çok çalışmıştır ama beklediğinden çok daha düşük bir not alır. Sınıftaki diğer arkadaşları yüksek notlardan bahsetmektedir.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Çok çalıştığım için şu an üzgün hissetmem çok normal. Ama bir sınav benim zekamı belirlemez. Herkes bazen zorlanır, bu sadece bu seferlik başarısız olduğum anlamına gelir. Nerede hata yaptığıma bakıp tekrar deneyebilirim.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Ben tam bir beceriksizim. Matematikten asla anlamayacağım. Herkes benden daha zeki."
+      },
+      2: {
+        anaMetin: "Zeynep sabah uyandığında alnının tam ortasında büyük bir sivilce fark eder. Aynaya baktıkça okula gitmek istemez.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Büyüyorum ve vücudum değişiyor, sivilceler bu yaşta çok normal. Şu an bunu sevmiyor olabilirim ama bu benim suçum değil. Üstelik okuldaki herkes kendi görünüşüyle o kadar meşgul ki, muhtemelen benim sivilcemi fark etmeyecekler bile.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Çok çirkin görünüyorum. Okuldaki herkes sadece benim alnıma bakacak ve benimle dalga geçecek. Keşke maske takıp gezebilsem."
+      },
+      3: {
+        anaMetin: "Ece'nin ilkokuldan beri en yakın arkadaşı olan Burcu, sınıfa yeni gelen bir kızla teneffüste kantine gider ve Ece'yi çağırmayı unuturlar.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Kendimi yalnız ve dışlanmış hissetmem çok normal. Ama Burcu'nun başkasıyla vakit geçirmesi beni tamamen sildiği anlamına gelmez. Yeni insanları merak etmiş olabilir. Ona küsmek yerine, sakin bir zamanda 'Beni de çağırsaydınız sevinirdim' diyebilirim.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Burcu artık beni sevmiyor, beni tamamen sattı. Yeni arkadaşını bana tercih etti. Ben yalnız kalmaya mahkumum."
+      },
+      4: {
+        anaMetin: "Enes, Türkçe dersinde hazırladığı projeyi sunarken heyecandan dili dolanır, ne diyeceğini unutur ve yüzü kıpkırmızı olur. Sınıftan bir iki kişi kıkırdar.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Kalabalık önünde konuşmak gerçekten çok zor ve heyecanlanmam çok insani bir durum. Sınıftakiler de tahtaya çıksa büyük ihtimalle heyecanlanırdı. Derin bir nefes alıp kaldığım yerden devam edebilirim, bu an geçecek.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Rezil oldum! Herkes benimle dalga geçiyor. Bir daha asla tahtaya çıkıp konuşamayacağım, yerin dibine girmek istiyorum."
+      },
+      5: {
+        anaMetin: "Okul çıkışında bir grup öğrenci bilgisayar oyunu hakkında konuşmaktadır. Can da sohbete katılmak ister ama gruptakilerden biri 'Sen bu oyundan anlamazsın zaten' diyerek onu geçiştirir.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "O an orada istenmediğimi hissetmek beni üzdü. Ama o kişinin kaba davranışı benimle ilgili değil, kendi tavrıyla ilgilidir. Beni dinlemek ve ortak alanları paylaşmak isteyen başka insanları bulabilirim, herkesle arkadaş olmak zorunda değilim.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Kimse beni arasına almak istemiyor. Ben sıkıcı ve gruptan dışlanan biriyim. Asla bir arkadaş grubum olmayacak."
+      },
+      6: {
+        anaMetin: "Öğretmen zor bir soru sorar, Ömer parmak kaldırıp kendinden emin bir şekilde cevap verir. Ancak verdiği cevap tamamen yanlıştır ve sınıftan birkaç kişi 'Hadi canım!' diyerek güler.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Yanlış cevap verdiğimde insanların gülmesi beni utandırdı, yüzümün kızarması çok normal. Ama hata yapmak öğrenmenin bir parçasıdır. Parmak kaldıracak cesareti gösterdim. Sınıftakiler de iki dakika sonra bunu unutacak, kendime bu kadar yüklenmeme gerek yok.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Rezilsin Ömer. Herkes benimle dalga geçiyor, öğretmen de benim aptal olduğumu düşündü. Bir daha bu derste asla parmak kaldırmayacağım."
+      },
+      7: {
+        anaMetin: "Kerem okula çok severek aldığı yeni bir ayakkabıyla gelir. Koridorda üst sınıflardan ya da kendi sınıfından biri 'Bu ayakkabının modeli çok demode, nereden buldun bunu?' der.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "O kişinin yorumu beni kırdı ve ayakkabımı sorgulamama neden oldu. Ama herkesin zevki farklıdır. Ben bu ayakkabıyı rahat olduğu ve beğendiğim için seçtim. Başkalarının tarzımı beğenmek zorunda olmaması, benim seçimlerimin kötü olduğu anlamına gelmez.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Zevksizin tekiyim. Rezil bir ayakkabı giymişim, herkes benimle dalga geçecek. Keşke hiç giymeseydim."
+      },
+      8: {
+        anaMetin: "Kantinde otururken arkadaşları Tunç'un saç şekli veya boyuyla ilgili 'Sanki bugün biraz kısa kalmışsın' gibi bir şaka yapar. Herkes güler ama Tunç'un içine oturur.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Şaka yapmış olsalar bile bu sözler kalbimi kırdı ve üzülmekte haklıyım. Ama bu şaka benim değerimi düşürmez. Eğer çok rahatsız olduysam arkadaşlarıma 'Bu tarz şakalardan hoşlanmıyorum' diyerek sınırlarımı koyabilirim.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Benimle dalga geçiyorlar. Gerçekten de çelimsiz/komik görünüyorum. Kimse bana saygı duymuyor."
+      },
+      9: {
+        anaMetin: "Okulda drama kulübü kurulacaktır ve seçmeler vardır. Murathan tiyatroyu çok sevmesine rağmen seçmelere katılmaya korkar.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Yeni ve bilmediğim bir şeyi denemek beni korkutuyor, bu korku çok insani. Ama denemezsem ne kadar yetenekli olduğumu asla göremeyeceğim. Hata yapsam bile orası bir öğrenme yeri, kimse benden ilk günden mükemmel olmamı beklemiyor. Kendime bir şans tanımalıyım.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Seçmelerde sahneye çıkınca kesin dilim tutulacak, komik bir duruma düşeceğim ve öğretmen 'Senden oyuncu olmaz' diyecek. Oradakiler de bana gülecek. Rezil olmaktansa hiç başvurmamak daha iyi."
+      },
+      10: {
+        anaMetin: "Bahçede birkaç çocuk Melis'in de çok sevdiği bir anime/dizi hakkında konuşup gülüşmektedir. Melis onların yanına gitmek ister ama duraksar.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Reddedilme korkusu yaşamak beni korumaya çalışıyor, bunu anlıyorum. Ama onların beni dışlayacağını henüz bilmiyorum, belki de ortak zevkimiz olduğu için çok sevinecekler. En kötü ihtimalle konuşmaya dahil olamam ama en azından denemiş olurum. Kendimi peşinen 'istenmeyen kişi' ilan etmeme gerek yok.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Yanlarına gidersem kesin susacaklar, 'Sen niye geldin' der gibi bakacaklar. Beni aralarına almayacaklar ve arkamı dönüp giderken arkamdan fısıldaşacaklar."
+      },
+      11: {
+        anaMetin: "Beden eğitimi öğretmeni, sınıflar arası turnuvada Beren'e takım kaptanı olmasını teklif eder. Beren düşünmek için süre ister.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Öğretmenim bana güvendiği için bu görevi verdi, bu güzel bir şey. Kaybetme ihtimali beni korkutuyor ama spor bu; kazanmak da var kaybetmek de. Kaptan olmak her şeyi tek başıma yapacağım anlamına gelmez. Kendime haksızlık etmeden, bu liderlik deneyimini yaşamayı denemeliyim.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Eğer kaptan olursam ve takım yenilirse bütün suç benim üzerime kalacak. Takımı iyi yönetemeyeceğim, herkes bana öfkelenecek. Bu sorumluluğu kesinlikle reddetmeliyim."
+      },
+      12: {
+        anaMetin: "Tunahan'ın aklına TÜBİTAK veya okul sergisi için çok ilginç bir proje fikri gelir. Ancak öğretmenler odasına gidip bunu anlatmaya çekinir.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Fikrimin beğenilmemesi ihtimali beni çekingen yapıyor. Ama öğretmenler öğrencilerin yaratıcı fikir üretmesinden mutlu olurlar. Saçma bulsa bile bu benim kötü bir öğrenci olduğumu göstermez, en azından bana yol gösterir. Fikrime ve emeğime değer verip onu paylaşma cesaretini kendime borçluyum.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Öğretmene söylersem kesin fikrimi çok saçma bulacak. 'Bununla mı uğraştın' deyip benimle dalga geçecek. Boşuna kendimi küçük düşürmeyeyim, fikri çöpe atayım."
+      },
+      13: {
+        anaMetin: "Yağız, ailesi veya arkadaşlarıyla gittiği kalabalık bir kafede masaya fazladan bir peçete veya çatal istemek ister. Etrafta koşturan garsonlara el kaldırmaya utanır.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Kalabalık mekanlarda dikkat çekmeye çalışmak beni çekingen yapıyor. Ama garsonlar yoğun oldukları için beni hemen göremeyebilirler, bu benimle ilgili bir durum değil. Yanlarından geçerken kibarca 'Bakar mısınız?' demek en doğal müşteri hakkım. Görmezlerse tekrar denerim, bunda utanılacak hiçbir şey yok.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "El sallasam kesin garson beni görmezden gelecek. Herkes bana bakıp 'Görüyor musun garson bile bunu takmadı' diyecek. Yanlışlıkla çok yüksek sesle bağırıp komik duruma düşeceğim. En iyisi hiç istemeyeyim, peçetesiz idare ederim."
+      },
+      14: {
+        anaMetin: "Can, okulun en kalabalık teneffüs saatinde koridorda veya caddede yürürken yerdeki bir taşa/engebeye takılır. Düşmez ama belirgin bir şekilde sendeleyerek dengesini toplar.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Yoldaki bir taşa takılmak tamamen fiziksel bir olay ve herkesin başına gelebilir. Canımın yanmamış olması harika. İnsanlar bir an dönüp bakmış olabilir ama bu bana güldükleri anlamına gelmez, sadece ne olduğuna baktılar. Ben bir robot değilim, dengemi kaybetmem çok insani.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Herkes bana bakıp içinden ne kadar sakar ve komik olduğumu düşündü. Kesin arkamdan gülüyorlar. Rezil oldum, yüzüm kıpkırmızı. Keşke yer yarılsa da içine girsem."
+      },
+      15: {
+        anaMetin: "Zeynep caddede tek başına yürürken, kaldırım kenarında oturan kendi yaşlarında bir grup çocuğun yanından geçer. Tam o sırada gruptakiler kahkahalarla gülmeye başlar.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "İnsanların bana güldüğünü düşünmek beni şu an güvensiz ve kırılgan hissettirdi. Ama dünyadaki her olay benimle ilgili değil. O grup muhtemelen kendi aralarında konuştukları komik bir şeye ya da telefondaki bir videoya gülüyorlar. Benimle bir ilgisi yok. Yoluma güvenle devam edebilirim.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Kesin benim yürüyüşümle, tipimle ya da kıyafetimle dalga geçiyorlar. Arkamdan bana gülüyorlar. Çok çirkin/komik görünüyorum demek ki."
+      },
+      16: {
+        anaMetin: "Sınıftaki popüler öğrencilerden biri hafta sonu bir parti verir. Sıra arkadaşı dahil birkaç kişi çağrılmıştır ama Selin'e davet gelmemiştir.",
+        durum1Baslik: "Öz Şefkatli Düşünce",
+        durum1Metin: "Dışarıda kalmış hissetmek gerçekten can acıtıcı ve şu an kırgın hissetmekte haklıyım. Ama bir partiye çağrılmamak benim değersiz olduğumu göstermez. Herkes herkesle çok yakın olmak zorunda değil; beni olduğum gibi seven, yanlarında mutlu olduğum başka arkadaşlarım var.",
+        durum2Baslik: "Mantıksız Düşünce",
+        durum2Metin: "Beni kimse sevmiyor. Bende kesin bir tuhaflık var. Çok sıkıcı biriyim, o yüzden beni istemediler."
+      }
+    };
+
+    function openScenario(id) {
+      document.getElementById('main-page').style.display = 'none';
+      document.getElementById('detail-page').style.display = 'block';
+      
+      document.getElementById('detail-main-img').src = 'senaryo_' + id + '_1.jpg';
+      document.getElementById('status-1-img').src = 'senaryo_' + id + '_durum1.jpg';
+      document.getElementById('status-2-img').src = 'senaryo_' + id + '_durum2.jpg';
+      
+      var veri = senaryoVerileri[id];
+      if (veri) {
+        document.getElementById('scenario-main-text').innerText = veri.anaMetin;
+        document.getElementById('status-1-title').innerText = veri.durum1Baslik;
+        document.getElementById('status-1-text').innerText = veri.durum1Metin;
+        document.getElementById('status-2-title').innerText = veri.durum2Baslik;
+        document.getElementById('status-2-text').innerText = veri.durum2Metin;
+      }
+
+      document.getElementById('status-1').style.display = 'none';
+      document.getElementById('status-2').style.display = 'none';
+      window.scrollTo(0, 0);
+    }
+
+    function closeScenario() {
+      document.getElementById('detail-page').style.display = 'none';
+      document.getElementById('main-page').style.display = 'flex';
+      window.scrollTo(0, 0);
+    }
+
+    function showStatus(statusNum) {
+      document.getElementById('status-1').style.display = 'none';
+      document.getElementById('status-2').style.display = 'none';
+      document.getElementById('status-' + statusNum).style.display = 'block';
+    }
+
+    function filterCategory(categoryClass, element) {
+      var items = document.querySelectorAll('.category-item');
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.remove('active');
+      }
+      if (element) {
+        element.classList.add('active');
+      }
+
+      var baslikEl = document.getElementById('dynamic-page-title');
+      baslikEl.innerText = kategoriBasliklari[categoryClass] || 'İnteraktif Özşefkat Senaryoları';
+
+      var cards = document.querySelectorAll('.card');
+      for (var j = 0; j < cards.length; j++) {
+        if (categoryClass === 'all' || cards[j].classList.contains('category-' + categoryClass)) {
+          cards[j].style.display = 'block';
+        } else {
+          cards[j].style.display = 'none';
+        }
+      }
+    }
+
+    function selectCategoryFromNav(categoryClass) {
+      closeScenario();
+      var sidebarItem = document.getElementById('cat-' + categoryClass);
+      filterCategory(categoryClass, sidebarItem);
+    }
+  </script>
+</body>
+</html>
